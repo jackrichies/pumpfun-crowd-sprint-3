@@ -167,6 +167,16 @@ await runBot({
       }
     }
 
+    // Keep the watch table bounded over a six-hour replay: mints that
+    // never drew a crowd and were never entered are dead weight once
+    // their early window is long past.
+    if (batch.slot % 500 === 0) {
+      for (const [mint, seen] of watch) {
+        if (entered.has(mint)) continue;
+        if (batch.slot - seen.bornSlot > 2000) watch.delete(mint);
+      }
+    }
+
     return orders;
   },
 });
